@@ -1,0 +1,3 @@
+a = sphere(0.6) | decimate(ratio=0.12) | mat("cloud", color=(1.0, 1.0, 1.0), roughness=1.0)
+b = sphere(0.45) | decimate(ratio=0.14) | move(0.65, 0.1, -0.1) | mat("cloud2", color=(0.96, 0.97, 1.0), roughness=1.0)
+c = sphere(0.4) | decimate(ratio=0.14) | move(-0.6, -0.05, -0.15) | mat("cloud3", color=(0.96, 0.97, 1.0), roughness=1.0)

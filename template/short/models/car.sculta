@@ -1,0 +1,5 @@
+body = box(1.0, 0.46, 0.24, z0=0.1) | mat("paint", color=(0.9, 0.3, 0.26), roughness=0.5)
+cabin = box(0.55, 0.42, 0.2, at=(-0.05, 0, 0.44)) | mat("paint2", color=(0.9, 0.3, 0.26), roughness=0.5)
+glass = box(0.5, 0.44, 0.15, at=(-0.05, 0, 0.44)) | mat("glass", color=(0.5, 0.7, 0.85))
+wheel = cyl(0.1, 0.08, segs=8, axis=y, at=[(0.32, 0.22, 0.1), (-0.32, 0.22, 0.1), (0.32, -0.22, 0.1), (-0.32, -0.22, 0.1)]) | mat("tire", color=(0.15, 0.15, 0.16))
+light = box(0.03, 0.1, 0.06, at=[(0.5, 0.14, 0.24), (0.5, -0.14, 0.24)]) | mat("headlight", color=(1.0, 0.95, 0.8), emissive=(1.0, 0.9, 0.6), emissive_strength=1.0)

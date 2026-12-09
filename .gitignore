@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+.venv-voice/
+tools/models/
+projects/*/build/
+projects/*/stills/
+template/*/build/
+template/*/stills/
+*_draft*.png
+*.log
+.env

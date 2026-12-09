@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Explosive Explanations art</title>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<style>
+  @font-face { font-family: 'Inter'; font-weight: 800; src: url('../../fonts/Inter-ExtraBold.otf'); }
+  @font-face { font-family: 'Inter'; font-weight: 900; src: url('../../fonts/Inter-Black.otf'); }
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #wrap { position: relative; }
+  #stage canvas { display: block; }
+  .title { position: absolute; font-family: 'Inter', sans-serif; font-weight: 900; text-transform: uppercase; line-height: .92; letter-spacing: -.01em; }
+  .w1 { display: block; background: linear-gradient(180deg, #fff27a 0%, #ffc21a 45%, #ff6a1a 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+        -webkit-text-stroke: 0; filter: drop-shadow(0 0 0 #1a0a12); }
+  .w2 { display: block; color: #fff; }
+  .stroke { position: absolute; inset: 0; color: #1a0a12 !important; background: none !important; -webkit-text-stroke: var(--sw) #1a0a12; stroke-linejoin: round; text-shadow: 0 10px 0 #1a0a12, 0 14px 30px rgba(0,0,0,.55); }
+  .tag { position: absolute; font-family: 'Inter', sans-serif; font-weight: 800; color: #ffe2b8; text-shadow: 0 3px 0 #1a0a12, 0 0 18px rgba(0,0,0,.6); }
+  /* banner: YouTube safe area is the centre 1546x423 (x 507-2053, y 508-931) */
+  body.banner #wrap { width: 2560px; height: 1440px; }
+  body.banner .title { left: 560px; top: 552px; font-size: 150px; --sw: 13px; transform: rotate(-3deg); transform-origin: left center; }
+  body.banner .tag { left: 570px; top: 868px; font-size: 42px; letter-spacing: .02em; }
+  body.pfp #wrap { width: 800px; height: 800px; }
+  body.pfp .title { left: 0; right: 0; top: 70px; text-align: center; font-size: 150px; --sw: 12px; }
+  body.pfp .tag { display: none; }
+  .layer { position: relative; }
+  .layer > span { position: relative; }
+</style></head>
+<body><div id="wrap"><div id="stage"></div>
+  <div class="title" id="title"></div><div class="tag" id="tag"></div>
+</div>
+<script>
+  // Text drawn twice: a thick dark stroke layer underneath, the fill on top, so the stroke never eats into the letters.
+  // ?name=Channel Name (first word on top in yellow, the rest in white) &tag=tagline
+  const q = new URLSearchParams(location.search), pfp = q.get('mode') === 'pfp', notext = q.has('notext');
+  const words = (q.get('name') || 'Your Channel').trim().split(/\s+/), esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  const lines = pfp ? [] : [['w1', esc(words[0])], ['w2', esc(words.slice(1).join(' ') || '')]].filter(l => l[1]);
+  document.getElementById('tag').textContent = q.get('tag') || '';
+  const el = document.getElementById('title');
+  if (notext) { el.remove(); document.getElementById('tag').remove(); }
+  else for (const [cls, txt] of lines) {
+    const d = document.createElement('div'); d.className = 'layer';
+    d.innerHTML = `<span class="${cls} stroke" style="position:absolute">${txt}</span><span class="${cls}">${txt}</span>`; el.appendChild(d);
+  }
+</script>
+<script type="module" src="brand.js"></script>
+</body></html>

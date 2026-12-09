@@ -1,0 +1,7 @@
+playwright>=1.45
+numpy
+scipy
+soundfile
+librosa
+faster-whisper
+kokoro-onnx

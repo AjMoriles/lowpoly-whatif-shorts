@@ -1,0 +1,4 @@
+trunk = cyl(0.07, 0.4, segs=6, z0=0) | mat("bark", color=(0.45, 0.32, 0.22))
+l1 = cone(0.42, 0.12, 0.45, segs=7, z0=0.3) | mat("leaf", color=(0.3, 0.6, 0.36), roughness=0.9)
+l2 = cone(0.33, 0.08, 0.42, segs=7, z0=0.6) | rot(0, 0, 25) | mat("leaf2", color=(0.34, 0.66, 0.38), roughness=0.9)
+l3 = cone(0.22, 0.01, 0.42, segs=7, z0=0.9) | rot(0, 0, 50) | mat("leaf3", color=(0.4, 0.72, 0.42), roughness=0.9)

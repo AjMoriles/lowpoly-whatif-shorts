@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# free-llm: send a prompt to a free OpenRouter model and print the reply.
+#
+# Usage:
+#   tools/free-llm "Give me 20 video ideas about ..."
+#   echo "prompt" | tools/free-llm
+#   tools/free-llm -s "You are a YouTube scriptwriter." -o out/script.md "Write a 60s script about ..."
+#
+# Options:
+#   -s TEXT   system prompt
+#   -m MODEL  model id (default: $FREE_LLM_MODEL or Nemotron 3 Ultra free)
+#   -o FILE   also save the reply to FILE
+#   -t N      max output tokens (default 4000)
+#
+# Key: uses $OPENROUTER_API_KEY when set. In Claude Code cloud sessions the
+# key is stored as a network secret and injected by the proxy, so a
+# placeholder is sent instead.
+set -euo pipefail
+
+MODEL="${FREE_LLM_MODEL:-nvidia/nemotron-3-ultra-550b-a55b:free}"
+# Space-separated models to try if the main one fails or is rate-limited.
+FALLBACKS="${FREE_LLM_FALLBACKS:-}"
+SYSTEM=""
+OUT=""
+MAX_TOKENS=4000
+
+while getopts "s:m:o:t:" opt; do
+  case "$opt" in
+    s) SYSTEM="$OPTARG" ;;
+    m) MODEL="$OPTARG" ;;
+    o) OUT="$OPTARG" ;;
+    t) MAX_TOKENS="$OPTARG" ;;
+    *) sed -n '2,20p' "$0"; exit 2 ;;
+  esac
+done
+shift $((OPTIND - 1))
+
+if [ $# -gt 0 ]; then PROMPT="$*"; else PROMPT="$(cat)"; fi
+[ -n "$PROMPT" ] || { echo "free-llm: empty prompt" >&2; exit 2; }
+
+KEY="${OPENROUTER_API_KEY:-sk-or-v1-placeholder-injected-by-proxy}"
+
+call_model() {
+  local model="$1" body resp code
+  body=$(jq -n --arg m "$model" --arg s "$SYSTEM" --arg p "$PROMPT" --argjson t "$MAX_TOKENS" '
+    {model: $m, max_tokens: $t,
+     messages: ((if $s == "" then [] else [{role: "system", content: $s}] end)
+                + [{role: "user", content: $p}])}')
+  resp=$(curl -sS -w '\n%{http_code}' https://openrouter.ai/api/v1/chat/completions \
+    -H "Authorization: Bearer $KEY" \
+    -H "Content-Type: application/json" \
+    -H "X-Title: free-llm helper" \
+    --data-binary @- <<<"$body") || return 1
+  code="${resp##*$'\n'}"
+  resp="${resp%$'\n'*}"
+  if [ "$code" != "200" ] || ! jq -e '.choices[0].message.content' >/dev/null 2>&1 <<<"$resp"; then
+    echo "free-llm: $model failed (HTTP $code): $(jq -r '.error.message // .' <<<"$resp" 2>/dev/null | head -c 400)" >&2
+    [ "$code" = "429" ] && return 3
+    return 1
+  fi
+  REPLY_TEXT=$(jq -r '.choices[0].message.content' <<<"$resp")
+  echo "free-llm: $model, $(jq -r '"\(.usage.prompt_tokens // "?") in / \(.usage.completion_tokens // "?") out tokens"' <<<"$resp")" >&2
+}
+
+for model in $MODEL $FALLBACKS; do
+  for attempt in 1 2 3; do
+    rc=0; call_model "$model" || rc=$?
+    if [ $rc -eq 0 ]; then
+      if [ -n "$OUT" ]; then mkdir -p "$(dirname "$OUT")"; printf '%s\n' "$REPLY_TEXT" > "$OUT"; fi
+      printf '%s\n' "$REPLY_TEXT"
+      exit 0
+    fi
+    [ $rc -eq 3 ] || break          # only retry rate limits
+    sleep $((attempt * 10))
+  done
+done
+echo "free-llm: all models failed" >&2
+exit 1

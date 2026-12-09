@@ -1,0 +1,4 @@
+trunk = cyl(0.08, 0.55, segs=6, z0=0) | mat("bark", color=(0.45, 0.32, 0.22))
+c1 = sphere(0.42) | decimate(ratio=0.12) | move(0, 0, 0.8) | mat("leaf", color=(0.45, 0.7, 0.32), roughness=0.9)
+c2 = sphere(0.3) | decimate(ratio=0.15) | move(0.25, 0.1, 0.65) | mat("leaf2", color=(0.5, 0.75, 0.35), roughness=0.9)
+c3 = sphere(0.28) | decimate(ratio=0.15) | move(-0.22, -0.12, 0.7) | mat("leaf3", color=(0.4, 0.64, 0.3), roughness=0.9)
