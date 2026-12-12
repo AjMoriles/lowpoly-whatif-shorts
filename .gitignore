@@ -9,3 +9,4 @@ template/*/stills/
 *_draft*.png
 *.log
 .env
+__pycache__/
