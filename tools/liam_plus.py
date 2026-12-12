@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Narrator "Liam+": the Kokoro am_liam voice (speed 0.85) cloned into Chatterbox at a dramatic setting.
-Run with .venv-voice/bin/python (created by setup.sh --voice). Reference clip: voices/liam_ref.wav.
+Run with the .venv-voice Python (created by `python kit.py setup --voice`). Reference clip: voices/liam_ref.wav.
 
   liam_plus.py "One line of text." out.wav
   liam_plus.py --timeline lines.json out.wav --length 15   # lines.json: [[start_s, "text"], ...]; places each line,

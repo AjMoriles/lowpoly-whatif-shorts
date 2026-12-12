@@ -5,7 +5,7 @@ description: Make a low-poly YouTube banner (2560x1440, mobile-safe) and profile
 
 # Low-poly channel art
 
-1. `tools/new.sh channel_art <name>` → `projects/<name>/`. `PY=../../.venv/bin/python`.
+1. `python kit.py new channel_art <name>` (repo root) → `projects/<name>/`. `PY=../../.venv/bin/python` (Windows: `..\..\.venv\Scripts\python.exe`).
 2. Banner: `$PY render.py banner "mode=banner&name=<Channel Name>&tag=<tagline>"` → `out/banner.png`.
    The first word is drawn in a yellow→orange gradient, the rest in white; both have a dark outline.
 3. Profile picture: `$PY render.py pfp "mode=pfp"` → `out/pfp.png` (volcano only: text is unreadable at icon size).

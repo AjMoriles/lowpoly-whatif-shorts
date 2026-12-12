@@ -31,21 +31,22 @@ The target is `examples/volcano_short_9x16.mp4`. Watch-list of what makes it wor
 - Procedural SFX timed to the beats (drone, rising rumble, cracks, one big hit, a texture bed, ambience at the end) + a **whoosh on every cut**; SFX duck under the voice.
 
 ## Workflow
-Paths are relative to the new project folder `projects/<name>/`; `PY=../../.venv/bin/python`.
-1. `tools/new.sh short <name>` (from the repo root).
+Paths are relative to the new project folder `projects/<name>/`; `PY=../../.venv/bin/python` (Windows: `..\..\.venv\Scripts\python.exe`).
+0. `python kit.py doctor` from the repo root; run `python kit.py setup` if anything is missing.
+1. `python kit.py new short <name>` (from the repo root).
 2. **Script** → `script_final.md` and `lines.json` (`[[start_s, "line"], ...]`; start 0 = right after the previous line; about 90 words for 38 s, 8–10 lines, hook first).
    Optional: draft cheaply with `tools/free-llm` (needs `OPENROUTER_API_KEY`), then edit and fact-check.
 3. **Narrate**: `../../.venv-voice/bin/python ../../tools/liam_plus.py --timeline lines.json build/voice.wav --gap 0.55`
-   (or `$PY ../../tools/narrate_kokoro.py lines.json build/voice.wav --gap 0.55`). Note the printed start/length of each line.
+   (Windows: `..\..\.venv-voice\Scripts\python.exe`), or without the Liam+ install `$PY ../../tools/narrate_kokoro.py lines.json build/voice.wav --gap 0.55`). Note the printed start/length of each line.
 4. **Scene**: rewrite `scene.js` for the topic — `T` beat times from step 3, the world, the hero event, `KEYS`, `SHOTS`, total
-   length (`DUR` in `render.py`, `sound.py`, and the `DUR` env for encode). Keep the `window.ready` / `window.render(t)` API.
+   length (`DUR` in `render.py` and `sound.py`, and the argument to `encode.py`). Keep the `window.ready` / `window.render(t)` API.
 5. **Stills**: `$PY render.py stills 1 6 10 15 ...` at every beat and inside every cutaway → read the PNGs in `stills/` → fix
    (camera inside a model, empty frames, unreadable action) → repeat.
 6. **Frames**: `$PY render.py frames build/video_silent.mp4` (≈10–15 min on CPU). Re-render one shot:
    `$PY render.py frames build/patch.mp4 FIRST_FRAME END_FRAME` and splice it in with ffmpeg.
 7. **SFX**: edit the beat times and the `CUTS` list in `sound.py` → `$PY sound.py` → `build/sfx.wav`.
 8. **Captions**: edit the title text, `TITLE_END` and `FACTS` in `captions.py` → `$PY captions.py` → `build/captions.ass`.
-9. **Encode**: `DUR=39 ./encode.sh` → `short_9x16.mp4`.
+9. **Encode**: `$PY encode.py 39` → `short_9x16.mp4`.
 10. **QC**: pull 6–8 frames from the final file and look at them; loudness ≈ −14 LUFS
     (`ffmpeg -i short_9x16.mp4 -af ebur128 -f null - 2>&1 | tail -12`); cut count
     (`ffmpeg -i short_9x16.mp4 -vf "select='gt(scene,0.3)',showinfo" -f null - 2>&1 | grep -c pts_time`) ≈ number of cutaways.

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Fallback narrator (fast, CPU, no cloning): Kokoro am_liam at speed 0.85, each line placed at its start time.
-  .venv/bin/python tools/narrate_kokoro.py lines.json build/voice.wav [--length S] [--gap 0.55] [--voice am_liam] [--speed 0.85]
+  <venv python> tools/narrate_kokoro.py lines.json build/voice.wav [--length S] [--gap 0.55] [--voice am_liam] [--speed 0.85]
 lines.json: [[start_seconds, "text"], ...]. A line starts later if the previous one runs long.
-Models: tools/models/kokoro-v1.0.onnx + voices-v1.0.bin (setup.sh downloads them; KOKORO_DIR overrides)."""
+Models: tools/models/kokoro-v1.0.onnx + voices-v1.0.bin (`python kit.py setup` downloads them; KOKORO_DIR overrides)."""
 import argparse, json, os, sys
 import numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro

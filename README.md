@@ -14,11 +14,22 @@ dramatic AI narration, word-by-word captions, fact cards, procedural sound effec
 | `template/channel_art/` | Low-poly banner (2560x1440, mobile-safe) + profile picture (800x800), channel name as a parameter |
 | `.claude/skills/` | The recipe Claude follows: format, pacing, captions, sound, step-by-step workflow, QC |
 | `.claude/commands/` | `/new-short <topic>` and `/channel-art <name>` |
-| `tools/` | Liam+ narrator (Chatterbox voice clone), Kokoro fallback narrator, project starter, optional free-LLM helper |
+| `kit.py` | Cross-platform `setup`, `doctor` (checks the install), `new` (starts a project) |
+| `tools/` | Liam+ narrator (Chatterbox voice clone), Kokoro fallback narrator, optional free-LLM helper (bash) |
 | `fonts/` | Inter ExtraBold / Black (SIL OFL) for captions and titles |
 
 ## Install
-Needs **Node 18+, Python 3.10+, ffmpeg (with libass), curl** and [Claude Code](https://code.claude.com).
+This is a kit for **[Claude Code](https://code.claude.com)** (the terminal / desktop app), not the claude.ai chat.
+It works on **Windows, macOS and Linux**. First install these (then open a new terminal):
+
+| | Windows | macOS | Linux |
+|---|---|---|---|
+| Python **3.10–3.13** (3.14+ not supported yet) | `winget install Python.Python.3.12` | `brew install python@3.12` | `sudo apt install python3 python3-venv` |
+| Node.js 18+ | `winget install OpenJS.NodeJS.LTS` | `brew install node` | `sudo apt install nodejs npm` |
+| ffmpeg | `winget install Gyan.FFmpeg` | `brew install ffmpeg` | `sudo apt install ffmpeg` |
+| git | `winget install Git.Git` | (included) | `sudo apt install git` |
+
+Then download the kit and run setup (about 1 GB of downloads):
 
 ```bash
 git clone https://github.com/AjMoriles/lowpoly-whatif-shorts.git
@@ -28,15 +39,20 @@ git clone https://github.com/AjMoriles/lowpoly-whatif-shorts.git
 cd lowpoly-whatif-shorts
 ```
 
-```bash
-./setup.sh
-```
-
-For the best voice (Liam+, about 3 GB of PyTorch), run this instead of plain `./setup.sh`:
+macOS / Linux:
 
 ```bash
-./setup.sh --voice
+python3 kit.py setup
 ```
+
+Windows (PowerShell or cmd):
+
+```powershell
+py kit.py setup
+```
+
+Add `--voice` for the best voice (Liam+, about 3 GB of PyTorch). If anything goes wrong, run `python3 kit.py doctor`
+(Windows: `py kit.py doctor`): it lists exactly what is missing and how to fix it.
 
 ## Use
 Open the folder in Claude Code:
@@ -56,13 +72,13 @@ Claude creates `projects/<name>/`, writes and fact-checks the script, narrates i
 timings, checks stills, renders, adds SFX and captions, encodes, and checks the final file. A 40 s short takes about
 15–30 minutes on a laptop CPU (most of it is rendering frames).
 
-## Doing it by hand
+## Doing it by hand (macOS / Linux; on Windows use `..\..\.venv\Scripts\python.exe`)
 ```bash
-tools/new.sh short moon
+python3 kit.py new short moon && cd projects/moon
 ```
 
 ```bash
-cd projects/moon && ../../.venv/bin/python ../../tools/narrate_kokoro.py lines.json build/voice.wav --gap 0.55
+../../.venv/bin/python ../../tools/narrate_kokoro.py lines.json build/voice.wav --gap 0.55
 ```
 
 ```bash
@@ -70,7 +86,7 @@ cd projects/moon && ../../.venv/bin/python ../../tools/narrate_kokoro.py lines.j
 ```
 
 ```bash
-../../.venv/bin/python render.py frames build/video_silent.mp4 && ../../.venv/bin/python sound.py && ../../.venv/bin/python captions.py && ./encode.sh
+../../.venv/bin/python render.py frames build/video_silent.mp4 && ../../.venv/bin/python sound.py && ../../.venv/bin/python captions.py && ../../.venv/bin/python encode.py 39
 ```
 
 See `.claude/skills/lowpoly-whatif-short/SKILL.md` for every step.
